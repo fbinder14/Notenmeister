@@ -67,13 +67,19 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
-  e.respondWith(
-    caches.match(req, { ignoreSearch: true }).then((hit) => {
-      if (hit) return hit;
-      if (req.mode === 'navigate') return caches.match('./');
-      return fetch(req);
-    }),
-  );
+  if (req.mode === 'navigate') {
+    // Seiten zuerst vom Server: Nach einem neuen Build kommt so sofort die
+    // index.html, die auf die aktuellen Dateien verweist. Ohne Server aus dem Cache.
+    e.respondWith(
+      fetch(req)
+        .then((res) => (res.ok ? res : caches.match('./').then((hit) => hit || res)))
+        .catch(() => caches.match('./')),
+    );
+    return;
+  }
+  // ignoreVary: Der Server antwortet mit „Vary: Origin“, die Seite lädt Skripte
+  // mit Origin-Header, im Cache liegen sie ohne – sonst gäbe es offline keinen Treffer.
+  e.respondWith(caches.match(req, { ignoreSearch: true, ignoreVary: true }).then((hit) => hit || fetch(req)));
 });
 `;
       this.emitFile({ type: 'asset', fileName: 'sw.js', source });
