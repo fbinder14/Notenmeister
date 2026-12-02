@@ -74,6 +74,7 @@ Fassung der Realschulordnung gültig ab 01.08.2026.
 | Praktischer Leistungsnachweis | klein, praktisch | 1 |
 
 - Jahresfortgangsnote als gewichteter Schnitt (§ 23); große und kleine Nachweise werden zusätzlich getrennt ausgewiesen.
+- Nachweise mit Punkten wahlweise mit Teilaufgaben: Punkte je Aufgabe, Note aus der Summe nach Notenschlüssel, Aufgabenanalyse (Lösungsquote je Aufgabe). Abweichende Arbeiten wie Nachschriften können nur mit Gesamtpunkten erfasst werden.
 - Die Zeugnisnote setzt die Lehrkraft; die App macht nur einen Vorschlag.
 - Status je Note: gewertet, Nachtermin offen (§ 22), Note 6 bei unentschuldigtem Versäumnis oder Verweigerung (§ 21 Abs. 4) oder Unterschleif (§ 21 Abs. 2), nicht gewertet.
 - Hinweise bei: weniger als zwei kleinen Nachweisen pro Halbjahr oder fehlender mündlicher Note (§ 19 Abs. 6), falscher Anzahl Schulaufgaben (§ 18 Abs. 1), mehreren angekündigten Nachweisen an einem Tag, mehr als drei pro Woche oder einer Stegreifaufgabe am Schulaufgabentag (§ 17 Abs. 3), Schulaufgaben ohne doppeltes Gewicht (§ 23 Abs. 2), offenen Nachterminen und fehlenden Zeugnisnoten vor dem Notenschluss. Bei der Terminplanung zusätzlich Hinweise auf Ferien, Wochenenden, Termine nach dem Notenschluss und – für 10. Klassen – den Zeitraum der Abschlussprüfung.

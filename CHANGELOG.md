@@ -4,6 +4,11 @@ Neue Versionen spielen Sie mit `npm run update` ein (vorher eine Sicherung expor
 
 ## Unveröffentlicht
 
+**Neu**
+- **Teilaufgaben**: Bei Nachweisen mit Punkten lassen sich Aufgaben mit eigener Höchstpunktzahl anlegen (z. B. A1 6 P, A2 10 P). Die Punkte werden je Aufgabe eingetragen, Summe und Note berechnet die App, sobald alle Aufgaben eingetragen sind. Eingabe wahlweise zeilenweise (Arbeit für Arbeit) oder spaltenweise (Aufgabe für Aufgabe durch den Stapel); „Rest = 0“ füllt nicht bearbeitete Aufgaben.
+- **Aufgabenanalyse**: Lösungsquote je Aufgabe, schwach gelöste Aufgaben (unter 50 %) hervorgehoben, auf Wunsch nach Notengruppen aufgeschlüsselt.
+- **Abweichende Arbeit** (z. B. Nachschrift): je Schüler „nur Σ“ für Gesamtpunkte ohne Teilaufgaben; zählt nicht in die Aufgabenanalyse. Bereits erfasste Gesamtpunkte bleiben so erhalten, wenn ein Nachweis nachträglich Teilaufgaben bekommt.
+
 **Behoben**
 - **Startseite**: In schmalen Fenstern (z. B. MacBook Air) ragten die Widgets der rechten Spalte über den Fensterrand hinaus, und die Überschrift war links abgeschnitten. Beide Spalten passen sich jetzt der Fensterbreite an; im Zeugnis-Widget werden die Ringe kleiner und die Zähler rutschen bei Bedarf unter den Kursnamen. Bei großer Schrift wird der Knopf „Einblenden“ in verdeckten Widgets nicht mehr abgeschnitten.
 - **Nach einem Update** blieb die App beim ersten Neuladen leer, weil noch die alte Seite aus dem Zwischenspeicher kam. Die Seite wird jetzt zuerst vom Server geladen.

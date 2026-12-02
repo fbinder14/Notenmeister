@@ -19,6 +19,8 @@
   import Empty from '../ui/Empty.svelte';
   import GradeCell from '../ui/GradeCell.svelte';
   import SportEntry from '../ui/SportEntry.svelte';
+  import TaskEntry from '../ui/TaskEntry.svelte';
+  import TaskAnalysis from '../ui/TaskAnalysis.svelte';
   import { measureRanges, SPORT_FIELDS } from '../lib/domain/sport';
   import { app } from '../lib/state/app.svelte';
   import Distribution from '../ui/Distribution.svelte';
@@ -38,7 +40,7 @@
   const values = $derived(
     [...grades.values()].filter((g) => g.value !== null && g.status !== 'nicht_gewertet' && g.status !== 'nachtermin' && g.status !== 'befreit').map((g) => g.value!),
   );
-  const missingStudents = $derived(students.filter((s) => !grades.has(s.id) || (a?.sport && grades.get(s.id)!.status === 'gewertet' && grades.get(s.id)!.value === null)));
+  const missingStudents = $derived(students.filter((s) => !grades.has(s.id) || ((a?.sport || a?.tasks) && grades.get(s.id)!.status === 'gewertet' && grades.get(s.id)!.value === null)));
   const missing = $derived(missingStudents.length);
   const openMakeups = $derived([...grades.values()].filter((g) => g.status === 'nachtermin').length);
   /** Hervorheben erst, wenn mit der Eingabe begonnen wurde – sonst wäre jede Zeile markiert. */
@@ -83,7 +85,8 @@
         <div>
           <h2 class="text-[0.875rem] font-semibold">Sammeleingabe</h2>
           <p class="text-[0.75rem] text-slate-500">
-            {#if a.sport}Messwerte je Versuch und Teilnoten eintragen – der beste Versuch zählt, die Note wird berechnet. <span class="kbd">↵</span> nächste Zeile, <span class="kbd">Tab</span> nächstes Feld.
+            {#if a.tasks}Punkte je Aufgabe eintragen (halbe Punkte mit Komma) – Summe und Note werden berechnet, sobald alle Aufgaben eingetragen sind.
+            {:else if a.sport}Messwerte je Versuch und Teilnoten eintragen – der beste Versuch zählt, die Note wird berechnet. <span class="kbd">↵</span> nächste Zeile, <span class="kbd">Tab</span> nächstes Feld.
             {:else if a.maxPoints}Punkte eintragen (max. {String(a.maxPoints).replace('.', ',')}), <span class="kbd">↵</span> springt weiter. Die Note wird berechnet.{:else}Ziffer 1–6 tippen – es geht automatisch weiter.{/if}
             <span class="kbd">X</span> = nicht teilgenommen{makeup ? ' (Nachtermin)' : ''}.
           </p>
@@ -104,7 +107,9 @@
           </span>
         </div>
       </div>
-      {#if a.sport}
+      {#if a.tasks}
+        <TaskEntry {cls} {course} assessment={a} {students} {grades} onopen={(s) => (dlg = { student: s, grade: grades.get(s.id) ?? null, a })} />
+      {:else if a.sport}
         <SportEntry {cls} {course} assessment={a} {students} {grades} onopen={(s) => (dlg = { student: s, grade: grades.get(s.id) ?? null, a })} />
       {:else}
       <table class="w-full text-[0.8125rem]">
@@ -185,6 +190,9 @@
         <h2 class="mb-4 text-[0.875rem] font-semibold">Notenspiegel</h2>
         <Distribution {values} />
       </div>
+      {#if a.tasks}
+        <TaskAnalysis tasks={a.tasks} grades={[...grades.values()]} />
+      {/if}
       <div class="card p-5 text-[0.8125rem]">
         <h2 class="mb-3 text-[0.875rem] font-semibold">Angaben</h2>
         <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">

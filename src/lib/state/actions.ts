@@ -2,6 +2,7 @@ import { randomId } from '../crypto/encoding';
 import { plannedSchulaufgabenFor, SUBJECT_COLORS } from '../domain/defaults';
 import { gradeFromPoints } from '../domain/gradeKey';
 import { appendLog } from '../domain/logbook';
+import { formatPoints, pruneTaskPoints, taskOutcome, taskTotal } from '../domain/tasks';
 import { demoClass } from '../domain/onboarding';
 import { describeOutcome, hasSportInput, isSportCourse, preferredTypeId, sportGroupFromName, sportOutcome, typesFor, type TypePurpose } from '../domain/sport';
 import type {
@@ -169,6 +170,99 @@ export function recomputeSport(cls: SchoolClass, course: Course, assessment: Ass
     if (v !== g.value) recordChange(g, { value: v });
   }
   app.touch(cls.id);
+}
+
+// ---------- Teilaufgaben ----------
+
+/** Berechnet Gesamtpunkte und Noten aus den Teilpunkten neu (nach geänderten Aufgaben oder Schlüssel). */
+function recomputeTasks(course: Course, a: Assessment) {
+  if (!a.tasks) return;
+  const key = gradeKeyById(a.gradeKeyId);
+  for (const g of course.grades) {
+    if (g.assessmentId !== a.id || g.totalOnly || !g.taskPoints || g.status !== 'gewertet') continue;
+    const o = taskOutcome(a.tasks, g.taskPoints, key);
+    if (o.points !== g.points || o.value !== g.value) recordChange(g, o);
+  }
+}
+
+/**
+ * Speichert die Punkte je Teilaufgabe. Sind alle Aufgaben eingetragen, werden
+ * Gesamtpunkte und Note berechnet; vorher bleibt die Note offen.
+ */
+export function setTaskPoints(cls: SchoolClass, course: Course, a: Assessment, studentId: string, points: Record<string, number>) {
+  if (!a.tasks) return;
+  const g = course.grades.find((x) => x.assessmentId === a.id && x.studentId === studentId);
+  const clean = pruneTaskPoints(a.tasks, points);
+  const any = Object.keys(clean).length > 0;
+  if (!any && (!g || (g.status === 'gewertet' && !g.comment && !g.totalOnly))) {
+    if (g) setAssessmentGrade(cls, course, a, studentId, null);
+    return;
+  }
+  const o = taskOutcome(a.tasks, clean, gradeKeyById(a.gradeKeyId));
+  if (!g) {
+    const t = now();
+    course.grades.push({
+      id: randomId(),
+      studentId,
+      assessmentId: a.id,
+      typeId: null,
+      weight: null,
+      title: '',
+      ...o,
+      status: 'gewertet',
+      comment: '',
+      performedAt: t,
+      recordedAt: t,
+      history: [],
+      taskPoints: clean,
+    });
+    if (o.value !== null) log(cls, { kind: 'grade', courseId: course.id, studentId, assessmentId: a.id, value: o.value, status: 'gewertet' });
+    app.touch(cls.id);
+    return;
+  }
+  g.taskPoints = clean;
+  // Mit Punkten wird die Arbeit gewertet (auch nach Nachtermin); Note 6 wegen Versäumnis bleibt.
+  if (any && !SIX_STATUSES.includes(g.status) && !g.totalOnly) {
+    if (g.value !== o.value || g.points !== o.points || g.status !== 'gewertet') {
+      if (o.value !== g.value && (o.value !== null || g.value !== null)) {
+        log(cls, { kind: 'grade', changed: g.value !== null, courseId: course.id, studentId, assessmentId: a.id, value: o.value, prev: g.value, status: 'gewertet' });
+      }
+      recordChange(g, { ...o, status: 'gewertet', ...(g.comment === ABSENT_COMMENT ? { comment: '' } : {}) });
+    }
+  }
+  app.touch(cls.id);
+}
+
+/** Schaltet eine Arbeit auf „nur Gesamtpunkte“ (abweichende Nachschrift) bzw. zurück auf Teilaufgaben. */
+export function setTotalOnly(cls: SchoolClass, course: Course, a: Assessment, studentId: string, on: boolean) {
+  if (!a.tasks) return;
+  let g = course.grades.find((x) => x.assessmentId === a.id && x.studentId === studentId);
+  if (on) {
+    if (!g) {
+      const t = now();
+      course.grades.push({ id: randomId(), studentId, assessmentId: a.id, typeId: null, weight: null, title: '', value: null, points: null, status: 'gewertet', comment: '', performedAt: t, recordedAt: t, history: [] });
+      g = course.grades[course.grades.length - 1];
+    }
+    g.totalOnly = true;
+  } else if (g) {
+    delete g.totalOnly;
+    if (g.status === 'gewertet') {
+      const o = taskOutcome(a.tasks, g.taskPoints, gradeKeyById(a.gradeKeyId));
+      if (o.points !== g.points || o.value !== g.value) recordChange(g, o);
+    }
+    // Leerer Eintrag ohne Teilpunkte: ganz entfernen (nichts für den Papierkorb).
+    const empty = !g.taskPoints || !Object.keys(g.taskPoints).length;
+    if (empty && g.status === 'gewertet' && !g.comment && g.value === null && !g.history.length) {
+      course.grades = course.grades.filter((x) => x !== g);
+    }
+  }
+  app.touch(cls.id);
+}
+
+/** Punkte je Teilaufgabe in Kurzform, z. B. „A1 4 · A2 5,5 · A3 2“. */
+export function taskDetail(g: Grade, a: Assessment | undefined): string {
+  if (!a?.tasks || !g.taskPoints || g.totalOnly) return '';
+  return a.tasks.map((t) => `${t.label} ${g.taskPoints![t.id] != null ? formatPoints(g.taskPoints![t.id]) : '–'}`).join(' · ');
 }
 
 // ---------- Nachschlagen ----------
@@ -481,11 +575,28 @@ export function updateAssessment(cls: SchoolClass, course: Course, id: string, p
   const a = course.assessments.find((x) => x.id === id);
   if (!a) return;
   Object.assign(a, patch);
+  if (!a.tasks?.length) delete a.tasks;
+  const mine = course.grades.filter((g) => g.assessmentId === a.id);
+  if (a.tasks) {
+    a.maxPoints = taskTotal(a.tasks);
+    for (const g of mine) {
+      // Bisher nur Gesamtpunkte erfasst: als abweichende Arbeit behalten, nichts geht verloren.
+      if (!g.taskPoints && !g.totalOnly && g.points !== null) g.totalOnly = true;
+      if (g.taskPoints) g.taskPoints = pruneTaskPoints(a.tasks, g.taskPoints);
+    }
+    recomputeTasks(course, a);
+  } else {
+    for (const g of mine) {
+      delete g.taskPoints;
+      delete g.totalOnly;
+    }
+  }
   // Bei geänderter Punktzahl oder Schlüssel die Noten aus Punkten neu berechnen.
   if (a.maxPoints) {
     const key = gradeKeyById(a.gradeKeyId);
     for (const g of course.grades) {
       if (g.assessmentId !== a.id || g.points === null || g.status !== 'gewertet') continue;
+      if (a.tasks && !g.totalOnly) continue;
       const v = gradeFromPoints(g.points, a.maxPoints, key);
       if (v !== g.value) recordChange(g, { value: v });
     }
