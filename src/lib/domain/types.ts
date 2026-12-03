@@ -301,6 +301,21 @@ export interface Course {
   reportGrades: ReportGrade[];
   /** Unterrichtsbeobachtungen; fehlt in älteren Datenständen. */
   observations?: ObservationPhase[];
+  /** Sitzplan des Kurses (im Fachraum oder in geteilten Gruppen sitzt man anders als im Klassenzimmer). */
+  seating?: Seating;
+}
+
+/**
+ * Sitzplan als Raster. Zeile 0 liegt an der Tafel; Plätze werden als „Zeile,Spalte“
+ * geschlüsselt. Ob die Tafel oben oder unten gezeigt wird, ist nur eine Ansicht.
+ */
+export interface Seating {
+  rows: number;
+  cols: number;
+  /** Felder mit Tisch, z. B. „0,1“. */
+  desks: string[];
+  /** Belegte Plätze: Feld → Schüler. */
+  seats: Record<string, ID>;
 }
 
 export type Stars = 1 | 2 | 3 | 4 | 5;

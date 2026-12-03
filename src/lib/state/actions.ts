@@ -25,6 +25,7 @@ import type {
   Subject,
   SportGroup,
   SportResult,
+  Seating,
   WpfGroup,
 } from '../domain/types';
 import { app } from './app.svelte';
@@ -554,6 +555,13 @@ export function removeCourse(cls: SchoolClass, id: string) {
   cls.courses = cls.courses.filter((c) => c.id !== id);
   if (cls.log) cls.log = cls.log.filter((e) => e.courseId !== id);
   if (cls.trash) cls.trash = cls.trash.filter((d) => d.courseId !== id);
+  app.touch(cls.id);
+}
+
+/** Speichert den Sitzplan eines Kurses (undefined: Plan löschen). */
+export function setSeating(cls: SchoolClass, course: Course, seating: Seating | undefined) {
+  if (seating) course.seating = seating;
+  else delete course.seating;
   app.touch(cls.id);
 }
 

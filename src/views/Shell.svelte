@@ -11,6 +11,7 @@
   import Gradebook from './Gradebook.svelte';
   import AssessmentView from './AssessmentView.svelte';
   import QuickEntry from './QuickEntry.svelte';
+  import SeatingView from './SeatingView.svelte';
   import ReportView from './ReportView.svelte';
   import ObservationView from './ObservationView.svelte';
   import StudentView from './StudentView.svelte';
@@ -199,6 +200,8 @@
           <AssessmentView classId={r.classId} courseId={r.courseId} assessmentId={r.assessmentId} />
         {:else if r.name === 'quick'}
           <QuickEntry classId={r.classId} courseId={r.courseId} />
+        {:else if r.name === 'seating'}
+          <SeatingView classId={r.classId} courseId={r.courseId} />
         {:else if r.name === 'report'}
           <ReportView classId={r.classId} courseId={r.courseId} />
         {:else if r.name === 'observation'}
