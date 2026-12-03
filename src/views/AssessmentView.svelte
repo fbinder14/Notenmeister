@@ -27,6 +27,8 @@
   import AssessmentDialog from '../dialogs/AssessmentDialog.svelte';
   import GradeDialog from '../dialogs/GradeDialog.svelte';
   import { GRADE_CLASS } from '../ui/colors';
+  import HintRow from '../ui/HintRow.svelte';
+  import { RowHint } from '../lib/state/rowHint.svelte';
 
   let { classId, courseId, assessmentId }: { classId: string; courseId: string; assessmentId: string } = $props();
 
@@ -56,6 +58,7 @@
     for (const s of missingStudents) markMakeup(s);
   }
 
+  const hint = new RowHint();
   let editOpen = $state(false);
   let dlg = $state<{ student: Student; grade: Grade | null; a?: Assessment } | null>(null);
 
@@ -145,6 +148,7 @@
                   col={0}
                   oncommit={(v) => setAssessmentGrade(cls, course, a, s.id, !v.status && v.value === null && v.points === null ? null : { comment: g?.comment ?? '', ...v })}
                   onopen={() => (dlg = { student: s, grade: g ?? null, a })}
+                  onhint={(text) => (text ? hint.show(s.id, text) : hint.clear(s.id))}
                 />
               </td>
               <td class="px-2 py-1">
@@ -179,6 +183,7 @@
                 </button>
               </td>
             </tr>
+            {#if hint.id === s.id}<HintRow text={hint.text} cols={5} />{/if}
           {/each}
         </tbody>
       </table>

@@ -2,6 +2,9 @@
   import { ABSENT_COMMENT, allowsMakeup, gradeKeyById, setAssessmentGrade, setTaskPoints, setTotalOnly, STATUS_LABEL, typeById } from '../lib/state/actions';
   import { gradeFromPoints } from '../lib/domain/gradeKey';
   import { formatPoints, parseTaskPoints, sumTaskPoints } from '../lib/domain/tasks';
+  import { pointsHint } from '../lib/domain/inputHints';
+  import { RowHint } from '../lib/state/rowHint.svelte';
+  import HintRow from './HintRow.svelte';
   import type { Assessment, Course, Grade, SchoolClass, Student, Task } from '../lib/domain/types';
   import { taskOrder } from '../lib/state/taskOrder.svelte';
   import GradeBadge from './GradeBadge.svelte';
@@ -29,6 +32,7 @@
   } = $props();
 
   const tasks = $derived(assessment.tasks ?? []);
+  const hint = new RowHint();
   const total = $derived(assessment.maxPoints ?? 0);
   const key = $derived(gradeKeyById(assessment.gradeKeyId));
   const makeup = $derived(allowsMakeup(typeById(assessment.typeId)));
@@ -78,7 +82,8 @@
       return true;
     }
     const v = parseTaskPoints(text, t.maxPoints);
-    if (v === undefined) return (shake(el, prev), false);
+    if (v === undefined) return (hint.show(st.id, pointsHint(text, t.maxPoints, t.label)), shake(el, prev), false);
+    hint.clear(st.id);
     const p = points(g);
     if (v === null) delete p[t.id];
     else p[t.id] = v;
@@ -93,7 +98,8 @@
     const text = el.value.trim();
     if (text === prev) return true;
     const v = parseTaskPoints(text, total);
-    if (v === undefined) return (shake(el, prev), false);
+    if (v === undefined) return (hint.show(st.id, pointsHint(text, total, 'Gesamtpunkte')), shake(el, prev), false);
+    hint.clear(st.id);
     if (v === null) setAssessmentGrade(cls, course, assessment, st.id, { value: null, points: null, status: 'gewertet', comment: g?.comment ?? '' });
     else setAssessmentGrade(cls, course, assessment, st.id, { value: gradeFromPoints(v, total, key), points: v, status: 'gewertet', comment: g?.comment === ABSENT_COMMENT ? '' : (g?.comment ?? '') });
     // Leerer Eintrag ohne Bemerkung wurde entfernt: dann wieder auf Teilaufgaben.
@@ -253,6 +259,7 @@
             </button>
           </td>
         </tr>
+        {#if hint.id === st.id}<HintRow text={hint.text} cols={tasks.length + 5} />{/if}
       {/each}
     </tbody>
   </table>
