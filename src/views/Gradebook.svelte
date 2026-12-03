@@ -160,6 +160,7 @@
     {#snippet actions()}
       <button class="btn btn-ghost" onclick={() => (courseOpen = true)} title="Unterricht bearbeiten"><Icon name="settings" size={15} /></button>
       <a class="btn btn-ghost" href={href.print(cls.id, course.id)}><Icon name="print" size={15} /> Drucken</a>
+      <a class="btn btn-soft" href={href.seating(cls.id, course.id)}><Icon name="users" size={15} /> Sitzplan</a>
       <a class="btn btn-soft" href={href.report(cls.id, course.id)}><Icon name="award" size={15} /> Zeugnisnoten</a>
       <a class="btn btn-soft" href={href.quick(cls.id, course.id)}><Icon name="zap" size={15} /> {sport ? 'Einzelnoten' : 'Mündliche Noten'}</a>
       <button class="btn btn-primary" onclick={() => (assessOpen = true)}><Icon name="plus" size={15} /> Leistungsnachweis</button>
