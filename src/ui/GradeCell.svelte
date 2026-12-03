@@ -1,5 +1,6 @@
 <script lang="ts">
   import { gradeFromPoints } from '../lib/domain/gradeKey';
+  import { parsePoints } from '../lib/domain/tasks';
   import { needsReplacement } from '../lib/domain/grading';
   import { ABSENT_COMMENT, allowsMakeup, typeById } from '../lib/state/actions';
   import type { Assessment, Grade, GradeKey, GradeStatus, GradeValue } from '../lib/domain/types';
@@ -97,8 +98,8 @@
       return true;
     }
     if (pointsMode) {
-      const p = Number(raw);
-      if (!Number.isFinite(p) || p < 0 || p > assessment.maxPoints!) return fail();
+      const p = parsePoints(raw, assessment.maxPoints!);
+      if (p == null) return fail();
       oncommit({ value: gradeFromPoints(p, assessment.maxPoints!, gradeKey), points: p, ...clearAbsent });
     } else {
       if (!/^[1-6]$/.test(raw)) return fail();

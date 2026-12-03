@@ -1,7 +1,7 @@
 <script lang="ts">
   import { app } from '../lib/state/app.svelte';
   import { addSingleGrade, courseDefaultType, courseStudents, courseTypes, findClass, findCourse, fmtShortDate, fromLocalInput, subjectOf, todayIso, yearOf } from '../lib/state/actions';
-  import { formatAvg, halfOf, weightedAverage } from '../lib/domain/grading';
+  import { customWeight, formatAvg, halfOf, weightedAverage } from '../lib/domain/grading';
   import { go, href } from '../lib/state/router.svelte';
   import { toast } from '../lib/state/toast.svelte';
   import type { GradeValue } from '../lib/domain/types';
@@ -84,7 +84,7 @@
   function save() {
     if (!cls || !course || !count) return;
     const fixed = when ? fromLocalInput(when) : null;
-    const w = weight === null || Number.isNaN(weight) || weight === type?.weight ? null : weight;
+    const w = customWeight(weight, type?.weight);
     for (const s of students) {
       const v = values[s.id];
       if (!v) continue;

@@ -175,3 +175,43 @@ export function hasDeadline(year: SchoolYear, term: ReportTerm, gradeLevel?: num
 export function holidayAt(year: SchoolYear | undefined, iso: string): Holiday | undefined {
   return year?.holidays?.find((h) => iso >= h.start && iso <= h.end);
 }
+
+/**
+ * Unstimmigkeiten in den Terminen eines Schuljahres (leer = alles in Ordnung).
+ * Die Termine werden trotzdem gespeichert; die Liste dient als Hinweis.
+ */
+export function yearIssues(year: SchoolYear): string[] {
+  const out: string[] = [];
+  const interim = reportDay(year, 'zwischen');
+  const valid = (d: string | undefined) => !!d && /^\d{4}-\d{2}-\d{2}$/.test(d);
+  if (!valid(year.start) || !valid(year.end)) {
+    out.push('Erster Schultag und Jahreszeugnis müssen ausgefüllt sein.');
+    return out;
+  }
+  if (!(year.start < interim && interim < year.end)) {
+    out.push('Schulbeginn, Zwischenzeugnis und Jahreszeugnis müssen in dieser Reihenfolge liegen.');
+  }
+  const dl = year.reportDeadlines ?? {};
+  if (dl.zwischen && (dl.zwischen > interim || dl.zwischen < year.start)) {
+    out.push('Der Notenschluss zum Zwischenzeugnis muss zwischen Schulbeginn und Ausgabe liegen.');
+  }
+  if (dl.jahr && (dl.jahr > year.end || dl.jahr <= interim)) {
+    out.push('Der Notenschluss zum Jahreszeugnis muss im 2. Halbjahr und spätestens bei der Ausgabe liegen.');
+  }
+  for (const h of year.holidays ?? []) {
+    const name = h.name.trim() || 'Ferien';
+    if (!valid(h.start) || !valid(h.end)) out.push(`${name}: Beginn und Ende ausfüllen.`);
+    else if (h.start > h.end) out.push(`${name}: Der erste Ferientag liegt nach dem letzten.`);
+    else if (h.end < year.start || h.start > year.end) out.push(`${name}: Der Zeitraum liegt außerhalb des Schuljahres.`);
+  }
+  const ex = year.finalExam;
+  if (ex) {
+    if (!ex.start || !ex.end) out.push('Abschlussprüfung: Beginn und Ende ausfüllen.');
+    else if (ex.start > ex.end) out.push('Abschlussprüfung: Der Beginn liegt nach dem Ende.');
+    else if (ex.start < year.start || ex.end > year.end) out.push('Abschlussprüfung: Der Zeitraum liegt außerhalb des Schuljahres.');
+    if (ex.deadline && (ex.deadline > year.end || ex.deadline <= interim)) {
+      out.push('Abschlussprüfung: Der Notenschluss muss im 2. Halbjahr liegen.');
+    }
+  }
+  return out;
+}

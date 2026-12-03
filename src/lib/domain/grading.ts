@@ -89,6 +89,15 @@ export function entriesFor(course: Course, studentId: string, ctx: Ctx, period: 
   return out;
 }
 
+/**
+ * Abweichendes Gewicht aus einem Eingabefeld: leer, keine Zahl, negativ oder
+ * gleich dem Standard der Art ergibt null (dann gilt der Standard).
+ */
+export function customWeight(w: number | null | undefined, standard: number | undefined): number | null {
+  if (w === null || w === undefined || !Number.isFinite(w) || w < 0 || w === standard) return null;
+  return w;
+}
+
 export function weightedAverage(entries: Array<{ value: number; weight: number }>): number | null {
   let sum = 0;
   let w = 0;

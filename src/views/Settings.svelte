@@ -325,7 +325,7 @@
                       <select class="field h-8 w-32" bind:value={t.mode} onchange={touch}><option value="schriftlich">schriftlich</option><option value="muendlich">mündlich</option><option value="praktisch">praktisch</option></select>
                     {/if}
                   </td>
-                  <td class="pr-2"><input class="field h-8 w-20" type="number" min="0" step="0.5" bind:value={t.weight} onchange={touch} /></td>
+                  <td class="pr-2"><input class="field h-8 w-20" type="number" min="0" step="0.5" bind:value={t.weight} onchange={() => { if (!Number.isFinite(t.weight) || t.weight < 0) t.weight = 1; touch(); }} /></td>
                   <td class="text-right">
                     <button class="btn btn-ghost h-8 px-2 text-[0.75rem]" onclick={() => { t.archived = !t.archived; touch(); }}>{t.archived ? 'Einblenden' : 'Ausblenden'}</button>
                   </td>

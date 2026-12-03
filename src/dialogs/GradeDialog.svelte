@@ -1,5 +1,6 @@
 <script lang="ts">
   import Modal from '../ui/Modal.svelte';
+  import { customWeight } from '../lib/domain/grading';
   import GradeBadge from '../ui/GradeBadge.svelte';
   import Icon from '../ui/Icon.svelte';
   import { app } from '../lib/state/app.svelte';
@@ -118,12 +119,14 @@
     e.preventDefault();
     if (!canSave) return;
     const input = { value, status, comment: comment.trim(), performedAt: fromLocalInput(performed) };
+    // Leer, keine Zahl oder negativ: Standardgewicht der Art.
+    const cleanWeight = customWeight(weight, undefined);
     if (grade) {
-      updateGrade(cls, grade, { ...input, points: grade.points, title, typeId, weight });
+      updateGrade(cls, grade, { ...input, points: grade.points, title, typeId, weight: cleanWeight });
     } else if (forAssessment) {
       setAssessmentGrade(cls, course, forAssessment, student.id, input);
     } else {
-      addSingleGrade(cls, course, student.id, typeId, title, input, weight, replaces ? { replacesAssessmentId: replaces.id } : {});
+      addSingleGrade(cls, course, student.id, typeId, title, input, cleanWeight, replaces ? { replacesAssessmentId: replaces.id } : {});
       toast.success(`Note für ${student.firstName} gespeichert.`);
     }
     open = false;

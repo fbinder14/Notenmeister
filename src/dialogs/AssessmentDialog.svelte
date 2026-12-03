@@ -6,7 +6,8 @@
   import { disciplinesFor, templateSpec, validThresholds } from '../lib/domain/sport';
   import SportSpecEditor from '../ui/SportSpecEditor.svelte';
   import { pointRanges } from '../lib/domain/gradeKey';
-  import { highestEntered, nextTaskLabel, taskTotal, validateTasks } from '../lib/domain/tasks';
+  import { highestEntered, nextTaskLabel, onStep, taskTotal, validateTasks } from '../lib/domain/tasks';
+  import { customWeight } from '../lib/domain/grading';
   import { randomId } from '../lib/crypto/encoding';
   import Icon from '../ui/Icon.svelte';
   import { go, href } from '../lib/state/router.svelte';
@@ -52,6 +53,10 @@
   const myGrades = $derived(assessment ? course.grades.filter((g) => g.assessmentId === assessment!.id) : []);
   /** Höchste schon eingetragene Punkte je Aufgabe: darunter darf das Maximum nicht sinken. */
   const entered = $derived(assessment?.tasks ? highestEntered(assessment.tasks, myGrades) : {});
+  /** Gesamtpunkte ohne Teilaufgaben: positiv, ganze oder halbe Punkte. */
+  const maxError = $derived(
+    usePoints && !useTasks && maxPoints !== null && !Number.isNaN(maxPoints) && !(maxPoints > 0 && onStep(maxPoints)) ? 'Die Höchstpunktzahl muss größer als 0 sein (ganze oder halbe Punkte).' : null,
+  );
   const taskError = $derived.by(() => {
     if (!usePoints || !useTasks) return null;
     const err = validateTasks(tasks);
@@ -123,7 +128,7 @@
       typeId,
       title: title.trim() || nextTitle(),
       date,
-      weight: weight === null || Number.isNaN(weight) || weight === type.weight ? null : weight,
+      weight: customWeight(weight, type.weight),
       maxPoints: usePoints && total ? total : null,
       gradeKeyId: usePoints ? gradeKeyId : null,
       tasks: usePoints && useTasks ? tasks.map((t) => ({ ...t, label: t.label.trim() })) : undefined,
@@ -233,6 +238,7 @@
           </select>
         </label>
       </div>
+      {#if maxError}<p class="-mt-2 text-[0.75rem] text-rose-600">{maxError}</p>{/if}
       {#if ranges.length}
         <div class="grid grid-cols-6 gap-1.5">
           {#each ranges as r (r.grade)}
@@ -257,6 +263,6 @@
       {/if}
     {/if}
     <button type="button" class="btn btn-ghost" onclick={() => (open = false)}>Abbrechen</button>
-    <button form="assess-form" class="btn btn-primary" disabled={!typeId || (!sport && usePoints && !(total && total > 0)) || (!sport && !!taskError) || (sport && !specOk)}>{assessment ? 'Speichern' : 'Anlegen und Noten erfassen'}</button>
+    <button form="assess-form" class="btn btn-primary" disabled={!typeId || (!sport && usePoints && !(total && total > 0)) || (!sport && !!maxError) || (!sport && !!taskError) || (sport && !specOk)}>{assessment ? 'Speichern' : 'Anlegen und Noten erfassen'}</button>
   {/snippet}
 </Modal>
