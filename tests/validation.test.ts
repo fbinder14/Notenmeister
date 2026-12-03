@@ -72,7 +72,7 @@ describe('Vorschläge laut Ferienordnung', () => {
     for (let y = 2024; y <= 2030; y++) {
       const t = bavarianYear(y);
       if (!t) continue;
-      expect(yearIssues({ id: 'x', name: '', ...t } as SchoolYear), String(y)).toEqual([]);
+      expect(yearIssues({ id: 'x', ...t } as SchoolYear), String(y)).toEqual([]);
     }
   });
 });

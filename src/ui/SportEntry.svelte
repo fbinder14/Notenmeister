@@ -4,6 +4,9 @@
   import { bestOf, formatMeasure, parseMeasure, sportOutcome, UNIT_HINT, UNIT_PLACEHOLDER, unitSuffix } from '../lib/domain/sport';
   import type { Assessment, Course, Grade, GradeValue, SchoolClass, SportPart, SportResult, Student } from '../lib/domain/types';
   import GradeBadge from './GradeBadge.svelte';
+  import HintRow from './HintRow.svelte';
+  import { RowHint } from '../lib/state/rowHint.svelte';
+  import { measureHint, partGradeHint } from '../lib/domain/inputHints';
   import Icon from './Icon.svelte';
 
   /**
@@ -28,6 +31,7 @@
   } = $props();
 
   const spec = $derived(assessment.sport!);
+  const hint = new RowHint();
   const rounding = $derived(app.core.settings.rounding);
   const makeup = $derived(allowsMakeup(typeById(assessment.typeId)));
 
@@ -93,12 +97,12 @@
     const r = result(g);
     const pr = (r.parts[s.part.id] ??= {});
     if (s.key === 'value') {
-      if (text && !/^[1-6]$/.test(text)) return (shake(el, prev), false);
+      if (text && !/^[1-6]$/.test(text)) return (hint.show(st.id, partGradeHint(text, s.part.label)), shake(el, prev), false);
       if (text) pr.value = Number(text) as GradeValue;
       else delete pr.value;
     } else if (s.part.kind !== 'note') {
       const v = text ? parseMeasure(text, s.part.unit) : null;
-      if (text && v === null) return (shake(el, prev), false);
+      if (text && v === null) return (hint.show(st.id, measureHint(text, s.part.unit, s.part.label)), shake(el, prev), false);
       const list = [...(pr[s.key] ?? [])];
       while (list.length <= s.i) list.push(null);
       list[s.i] = v;
@@ -106,6 +110,7 @@
       if (list.length) pr[s.key] = list;
       else delete pr[s.key];
     }
+    hint.clear(st.id);
     if (!Object.keys(pr).length) delete r.parts[s.part.id];
     setSportResult(cls, course, assessment, st.id, r);
     el.value = shown(grades.get(st.id), s);
@@ -247,6 +252,7 @@
             </button>
           </td>
         </tr>
+        {#if hint.id === st.id}<HintRow text={hint.text} cols={slots.length + spec.parts.filter((p) => p.kind !== 'note').length + 4} />{/if}
       {/each}
     </tbody>
   </table>

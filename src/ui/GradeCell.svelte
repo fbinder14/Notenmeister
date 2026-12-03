@@ -1,6 +1,7 @@
 <script lang="ts">
   import { gradeFromPoints } from '../lib/domain/gradeKey';
   import { parsePoints } from '../lib/domain/tasks';
+  import { gradeHint, pointsHint } from '../lib/domain/inputHints';
   import { needsReplacement } from '../lib/domain/grading';
   import { ABSENT_COMMENT, allowsMakeup, typeById } from '../lib/state/actions';
   import type { Assessment, Grade, GradeKey, GradeStatus, GradeValue } from '../lib/domain/types';
@@ -22,6 +23,7 @@
     oncommit,
     onopen,
     replacedBy = '',
+    onhint = () => {},
   }: {
     grade: Grade | undefined;
     assessment: Assessment;
@@ -32,6 +34,8 @@
     onopen: () => void;
     /** Bei versäumtem Nachweis: Kurzbeschreibung der Ersatznote, leer solange sie fehlt. */
     replacedBy?: string;
+    /** Hinweis zu einer abgelehnten Eingabe; null, sobald eine gültige übernommen wurde. */
+    onhint?: (text: string | null) => void;
   } = $props();
 
   const absent = $derived(needsReplacement(grade));
@@ -66,6 +70,7 @@
     const status: GradeStatus = allowsMakeup(typeById(assessment.typeId)) ? 'nachtermin' : 'nicht_gewertet';
     oncommit({ value: null, points: null, status, comment: grade?.comment || ABSENT_COMMENT });
     popKey++;
+    onhint(null);
   }
 
   /** Tastatur auf einer Zelle mit Sonderstatus (NT, nicht gewertet …). */
@@ -95,21 +100,24 @@
     }
     if (raw === '') {
       oncommit({ value: null, points: null });
+      onhint(null);
       return true;
     }
     if (pointsMode) {
       const p = parsePoints(raw, assessment.maxPoints!);
-      if (p == null) return fail();
+      if (p == null) return fail(pointsHint(text, assessment.maxPoints!));
       oncommit({ value: gradeFromPoints(p, assessment.maxPoints!, gradeKey), points: p, ...clearAbsent });
     } else {
-      if (!/^[1-6]$/.test(raw)) return fail();
+      if (!/^[1-6]$/.test(raw)) return fail(gradeHint(text));
       oncommit({ value: Number(raw) as GradeValue, points: null, ...clearAbsent });
     }
     popKey++;
+    onhint(null);
     return true;
   }
 
-  function fail(): boolean {
+  function fail(hint: string): boolean {
+    onhint(hint);
     bad = true;
     setTimeout(() => (bad = false), 450);
     text = shown;
