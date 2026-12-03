@@ -15,6 +15,7 @@
     removeGrade,
     setAssessmentGrade,
     STATUS_LABEL,
+    taskDetail,
     toLocalInput,
     typeById,
     updateGrade,
@@ -171,7 +172,8 @@
           >
         {/each}
       </div>
-      {#if grade?.points != null}<p class="mt-1.5 text-[0.75rem] text-slate-500">Aus {String(grade.points).replace('.', ',')} Punkten berechnet.</p>{/if}
+      {#if grade?.points != null}<p class="mt-1.5 text-[0.75rem] text-slate-500">Aus {String(grade.points).replace('.', ',')} Punkten berechnet{grade.totalOnly ? ' (abweichende Arbeit, nur Gesamtpunkte)' : ''}.</p>{/if}
+      {#if grade && taskDetail(grade, assessment ?? undefined)}<p class="mt-0.5 text-[0.75rem] tabular-nums text-slate-500">{taskDetail(grade, assessment ?? undefined)}</p>{/if}
     </div>
 
     {#if !assessment}

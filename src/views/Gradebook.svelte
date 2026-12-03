@@ -16,6 +16,7 @@
     startObservation,
     sortedAssessments,
     subjectOf,
+    taskDetail,
     todayIso,
     typeById,
     yearOf,
@@ -221,7 +222,22 @@
                 {#each assessments as a, ci (a.id)}
                   {@const g = gradeMap.get(`${a.id}|${s.id}`)}
                   <td class="border-b border-l border-slate-100 px-1.5 py-1 transition group-hover:bg-brand-50/40 dark:border-line-dark dark:group-hover:bg-white/[0.02]">
-                    {#if a.sport}
+                    {#if a.tasks}
+                      <a
+                        href={href.assessment(cls.id, course.id, a.id)}
+                        data-cell="{ri}-{ci}"
+                        class="mx-auto flex h-8 w-full items-center justify-center rounded-lg outline-none ring-1 ring-inset ring-transparent transition hover:bg-slate-900/5 focus:ring-brand-400 dark:hover:bg-white/5"
+                        title={g && g.status !== 'gewertet' ? g.comment || STATUS_LABEL[g.status] : g?.totalOnly ? (g.points !== null ? `${String(g.points).replace('.', ',')} Gesamtpunkte (abweichende Arbeit)` : 'Gesamtpunkte erfassen') : g ? taskDetail(g, a) || 'Punkte erfassen' : 'Punkte je Aufgabe erfassen'}
+                      >
+                        {#if g && (g.value || g.status !== 'gewertet')}
+                          <GradeBadge value={g.value} status={g.status} />
+                        {:else if g?.taskPoints}
+                          <span class="text-[0.6875rem] text-amber-600">offen</span>
+                        {:else}
+                          <span class="text-slate-300 dark:text-slate-600">·</span>
+                        {/if}
+                      </a>
+                    {:else if a.sport}
                       {@const o = g?.sport ? sportOutcome(a.sport, g.sport, app.core.settings.rounding) : null}
                       <a
                         href={href.assessment(cls.id, course.id, a.id)}

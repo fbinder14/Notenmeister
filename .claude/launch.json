@@ -57,6 +57,23 @@
       ],
       "port": 4329,
       "url": "http://127.0.0.1:4329"
+    },
+    {
+      "name": "notenmeister-teilaufgaben",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "preview",
+        "--outDir",
+        "node_modules/.task-preview",
+        "--port",
+        "4330",
+        "--strictPort",
+        "--host",
+        "127.0.0.1"
+      ],
+      "port": 4330,
+      "url": "http://127.0.0.1:4330"
     }
   ]
 }

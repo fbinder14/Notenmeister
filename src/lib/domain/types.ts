@@ -191,6 +191,10 @@ export interface Grade {
   history: GradeChange[];
   /** Nur bei Sport-Nachweisen: Messwerte und Teilnoten, aus denen `value` berechnet wird. */
   sport?: SportResult;
+  /** Nur bei Nachweisen mit Teilaufgaben: erreichte Punkte je Aufgabe; `points` ist die Summe, sobald alle eingetragen sind. */
+  taskPoints?: Record<ID, number>;
+  /** Abweichende Arbeit (z. B. Nachschrift): nur Gesamtpunkte, ohne Teilaufgaben. */
+  totalOnly?: boolean;
 }
 
 // ---------- Sport ----------
@@ -260,6 +264,15 @@ export interface Assessment {
   createdAt: string;
   /** Nur Sport: Messwerte und Teilnoten; die Note wird daraus berechnet. */
   sport?: SportSpec;
+  /** Teilaufgaben mit eigener Höchstpunktzahl; `maxPoints` ist dann ihre Summe. */
+  tasks?: Task[];
+}
+
+/** Teilaufgabe eines Leistungsnachweises mit Punkten (z. B. „A1“ mit 6 Punkten). */
+export interface Task {
+  id: ID;
+  label: string;
+  maxPoints: number;
 }
 
 export type ReportTerm = 'zwischen' | 'jahr';
