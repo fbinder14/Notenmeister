@@ -36,6 +36,15 @@ export function nextTaskLabel(tasks: Task[]): string {
  * undefined bei ungültiger (keine Zahl, negativ, über dem Maximum, kein halber Schritt).
  */
 export function parseTaskPoints(text: string, max: number): number | null | undefined {
+  return parsePoints(text, max);
+}
+
+/**
+ * Liest Punkte („4“, „4,5“, „4.5“) für Teilaufgaben und Gesamtpunkte:
+ * null bei leerer Eingabe, undefined bei ungültiger (keine Zahl, negativ,
+ * über `max`, kein halber Schritt).
+ */
+export function parsePoints(text: string, max: number): number | null | undefined {
   const t = text.trim().replace(',', '.');
   if (!t) return null;
   if (!/^\d+(\.\d+)?$/.test(t)) return undefined;
@@ -139,4 +148,5 @@ export function taskAnalysis(tasks: Task[], grades: Grade[]): TaskStat[] {
 
 const mean = (list: number[]) => list.reduce((s, v) => s + v, 0) / list.length;
 const round = (v: number, digits = 1) => Math.round(v * 10 ** digits) / 10 ** digits;
-const onStep = (v: number) => Math.abs(v / TASK_STEP - Math.round(v / TASK_STEP)) < 1e-9;
+/** Ganze oder halbe Punkte. */
+export const onStep = (v: number) => Math.abs(v / TASK_STEP - Math.round(v / TASK_STEP)) < 1e-9;

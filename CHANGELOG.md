@@ -16,6 +16,10 @@ Neue Versionen spielen Sie mit `npm run update` ein (vorher eine Sicherung expor
 - **Startseite**: In schmalen Fenstern (z. B. MacBook Air) ragten die Widgets der rechten Spalte über den Fensterrand hinaus, und die Überschrift war links abgeschnitten. Beide Spalten passen sich jetzt der Fensterbreite an; im Zeugnis-Widget werden die Ringe kleiner und die Zähler rutschen bei Bedarf unter den Kursnamen. Bei großer Schrift wird der Knopf „Einblenden“ in verdeckten Widgets nicht mehr abgeschnitten.
 - **Nach einem Update** blieb die App beim ersten Neuladen leer, weil noch die alte Seite aus dem Zwischenspeicher kam. Die Seite wird jetzt zuerst vom Server geladen.
 - **Ohne laufenden Server** startet die App wieder aus dem Zwischenspeicher; vorher fehlten dabei Skripte und Gestaltung.
+- **Schuljahr**: Unstimmige Termine werden jetzt angezeigt: Notenschluss nach der Ausgabe, Ferien mit vertauschtem Beginn und Ende oder außerhalb des Schuljahres, unvollständige oder verdrehte Abschlussprüfung.
+- **Punkte in der Notentabelle** nehmen nur noch ganze und halbe Punkte an (wie bei den Teilaufgaben); Eingaben wie „4,3“ oder „1e1“ werden abgelehnt.
+- **Höchstpunktzahl** ohne Teilaufgaben muss größer als 0 sein und in halben Punkten liegen.
+- **Gewicht**: Negative oder leere Gewichte fallen auf den Standard der Art zurück, auch in den Einstellungen. Wochenstunden (1–10) und geplante Schulaufgaben (0–6) werden beim Speichern auf den erlaubten Bereich begrenzt.
 
 ## 2.1.0 – 2026-11-27
 

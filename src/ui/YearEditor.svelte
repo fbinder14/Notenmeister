@@ -1,6 +1,6 @@
 <script lang="ts">
   import Icon from './Icon.svelte';
-  import { addDays, bavarianYear, reportDay } from '../lib/domain/calendar';
+  import { addDays, bavarianYear, reportDay, yearIssues } from '../lib/domain/calendar';
   import type { Holiday, SchoolYear } from '../lib/domain/types';
 
   /**
@@ -67,7 +67,7 @@
     !!table && (year.start !== table.start || year.end !== table.end || getInterim() !== table.reportDays?.zwischen || (year.holidays?.length ?? 0) !== table.holidays?.length),
   );
 
-  const order = $derived(year.start < getInterim() && getInterim() < year.end);
+  const issues = $derived(yearIssues(year));
   const fmt = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' });
 </script>
 
@@ -95,8 +95,13 @@
       </div>
     </div>
   </div>
-  {#if !order}
-    <p class="text-[0.75rem] text-rose-600">Bitte prüfen: Schulbeginn, Zwischenzeugnis und Jahreszeugnis müssen in dieser Reihenfolge liegen.</p>
+  {#if issues.length}
+    <div class="rounded-lg bg-rose-50 px-3 py-2 text-[0.75rem] text-rose-700 dark:bg-rose-950/40 dark:text-rose-300" role="alert">
+      <p class="font-semibold">Bitte prüfen:</p>
+      <ul class="mt-0.5 list-disc pl-4">
+        {#each issues as msg (msg)}<li>{msg}</li>{/each}
+      </ul>
+    </div>
   {/if}
 
   <details class="group/h rounded-xl border border-slate-200 dark:border-line-dark">

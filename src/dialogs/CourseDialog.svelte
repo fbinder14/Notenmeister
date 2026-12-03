@@ -74,6 +74,10 @@
       const s = app.core.subjects.find((x) => x.id === sid);
       if (s && (s.sport ?? '') !== group) updateSubject(sid, { sport: group || undefined });
     }
+    // Zusätzlich zu min/max der Felder: ganze Zahlen im erlaubten Bereich.
+    const fit = (v: number, lo: number, hi: number, fallback: number) => (Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v))) : fallback);
+    hours = fit(hours, 1, 10, 2);
+    planned = fit(planned, 0, 6, 0);
     if (course) {
       updateCourse(cls, course, {
         subjectId: sid,
