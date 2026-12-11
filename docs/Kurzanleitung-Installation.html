@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Notenmeister – Kurzanleitung Installation (Mac)</title>
+<style>
+  :root { --grau: #525252; --gruen: #2E7D52; --hell: #f4f6f5; --linie: #cfd6d2; }
+  @page { size: A4; margin: 16mm 18mm 14mm 18mm; }
+  * { box-sizing: border-box; }
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 10.5pt; line-height: 1.32; color: #222; margin: 0; }
+  p { margin: 0 0 5pt; }
+  ol, ul { margin: 0 0 5pt; padding-left: 16pt; }
+  li { margin-bottom: 2pt; }
+  b { color: #111; }
+  code { font-family: Menlo, Consolas, monospace; font-size: 8.8pt; background: var(--hell); border: 0.4pt solid var(--linie); border-radius: 2pt; padding: 0 2pt; white-space: nowrap; }
+  .kopf { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 0.6pt solid var(--linie); padding-bottom: 8pt; margin-bottom: 9pt; }
+  .kopf .nr { font-size: 9pt; font-weight: bold; letter-spacing: 2pt; text-transform: uppercase; color: var(--gruen); }
+  .kopf h1 { font-size: 21pt; line-height: 1.15; color: var(--grau); margin: 2pt 0 3pt; }
+  .kopf .lead { font-size: 11pt; color: var(--grau); }
+  .kopf img { width: 38mm; margin-top: 1pt; }
+  h2 { font-size: 12pt; color: var(--grau); margin: 10pt 0 4pt; }
+  h2 .num { color: var(--gruen); margin-right: 4pt; }
+  .prompt { margin: 5pt 0 6pt; border: 0.6pt solid var(--linie); border-radius: 3pt; overflow: hidden; }
+  .prompt .label { background: var(--grau); color: #fff; font-size: 8.5pt; font-weight: bold; padding: 3pt 8pt; display: flex; justify-content: space-between; letter-spacing: 0.3pt; }
+  .prompt .label .wo { font-weight: normal; opacity: 0.85; }
+  .prompt .text { background: var(--hell); padding: 5pt 9pt; font-family: Menlo, Consolas, monospace; font-size: 8.8pt; line-height: 1.38; white-space: pre-wrap; border-left: 3pt solid var(--gruen); }
+  .note { margin: 6pt 0 0; padding: 5pt 9pt; border-left: 3pt solid var(--grau); background: #f0f0f0; }
+  .note .t { display: block; font-size: 8.5pt; font-weight: bold; letter-spacing: 1.5pt; text-transform: uppercase; color: var(--grau); margin-bottom: 2pt; }
+  .note ul { margin: 0; }
+  .fuss { margin-top: 9pt; padding-top: 5pt; border-top: 0.6pt solid var(--linie); font-size: 8.5pt; color: #777; display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+
+<div class="kopf">
+  <div>
+    <div class="nr">Kurzanleitung · MacBook</div>
+    <h1>Notenmeister installieren</h1>
+    <div class="lead">Einmalig, ca. 15 Minuten – am einfachsten mit Claude oder ChatGPT.</div>
+  </div>
+  <img src="schullogo.png" alt="Logo der Staatlichen Realschule Bobingen">
+</div>
+
+<h2><span class="num">1</span>Vorbereiten</h2>
+<p><b>Google Chrome</b> und <b>Node.js</b> (LTS, von nodejs.org) installieren. Git bringt der Mac bei Bedarf selbst mit.</p>
+
+<h2><span class="num">2</span>Von der KI installieren lassen</h2>
+<p><b>Variante A – Coding-Agent</b> (Claude-App, Bereich „Code“, oder ChatGPT Codex): Ordner „Dokumente“ als Arbeitsordner wählen und eingeben:</p>
+<div class="prompt">
+  <div class="label"><span>Prompt A · Installieren und starten</span><span class="wo">Claude Code / Codex</span></div>
+  <div class="text">Klone https://github.com/fbinder14/Notenmeister in diesen Ordner, lies die README und richte die App so ein, wie sie dort beschrieben ist. Prüfe zuerst, ob Node.js und Git installiert sind; falls nicht, sag mir, wie ich sie installiere. Ändere keinen Code und nicht den Port 4317. Richte den Autostart ein (npm run autostart:install) und sag mir am Ende, welche Adresse ich in Chrome öffnen soll.</div>
+</div>
+<p><b>Variante B – normaler Chat</b> (die KI erklärt, Sie tippen die Befehle ins Programm „Terminal“):</p>
+<div class="prompt">
+  <div class="label"><span>Prompt B · Schritt für Schritt anleiten</span><span class="wo">Claude / ChatGPT</span></div>
+  <div class="text">Ich bin Lehrkraft und programmiere nicht. Ich möchte die Web-App „Notenmeister“ von https://github.com/fbinder14/Notenmeister auf meinem Mac installieren (Node.js, Git, „git clone“, „npm install“, „npm start“, „npm run autostart:install“, dann http://127.0.0.1:4317 in Chrome als App installieren). Gib mir immer nur EINEN Schritt, erkläre kurz, was er bewirkt, und warte auf meine Rückmeldung.</div>
+</div>
+<p>Fehlermeldungen vollständig in den Chat kopieren und fragen, was zu tun ist.</p>
+
+<h2><span class="num">3</span>In Chrome als App installieren</h2>
+<ol>
+  <li>In Chrome genau <code>http://127.0.0.1:4317</code> öffnen.</li>
+  <li>Rechts in der Adressleiste auf das Installieren-Symbol klicken.</li>
+  <li><b>Master-Passwort</b> festlegen und dem Einrichtungsassistenten folgen (Fächer, Schuljahr, Klassen, Unterricht, Sicherung).</li>
+</ol>
+
+<h2><span class="num">4</span>Später aktualisieren</h2>
+<p>Sicherung exportieren, im Notenmeister-Ordner <code>npm run update</code> ausführen (oder die KI darum bitten), dann die App einmal sperren und entsperren.</p>
+
+<div class="note">
+  <span class="t">Wichtig</span>
+  <ul>
+    <li><b>Nur <code>127.0.0.1:4317</code></b> – nie <code>localhost</code>, nie ein anderer Port. Sonst erscheint die App leer.</li>
+    <li><b>Kein „Download ZIP“</b> auf GitHub – nur <code>git clone</code>, sonst sind keine Updates möglich.</li>
+    <li><b>Master-Passwort vergessen = Daten verloren.</b> Es gibt keine Wiederherstellung; regelmäßig eine Sicherung exportieren.</li>
+    <li><b>Keine Schülerdaten an die KI:</b> keine Namen, Noten, Sicherungsdateien und nicht das Master-Passwort in einen Chat geben.</li>
+  </ul>
+</div>
+
+<div class="fuss">
+  <span>Ausführlich: Handbuch <b>docs/Anleitung-Referendare.pdf</b> im Notenmeister-Ordner</span>
+  <span>Staatliche Realschule Bobingen</span>
+</div>
+
+</body>
+</html>
