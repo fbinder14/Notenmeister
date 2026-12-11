@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <title>Notenmeister – Handbuch</title>
 <style>
-  :root { --grau: #525252; --gruen: #2E7D52; --hell: #f4f6f5; --linie: #cfd6d2; }
+  :root { --grau: #525252; --akzent: #4f46e5; --hell: #f5f6fb; --linie: #d3d7e4; }
   @page {
     size: A4;
     margin: 20mm 18mm 18mm 18mm;
     @top-left { content: "Notenmeister · Handbuch für Referendarinnen und Referendare"; font: 8.5pt Arial, sans-serif; color: #888; vertical-align: bottom; padding-bottom: 3mm; }
-    @top-right { content: "Staatliche Realschule Bobingen"; font: 8.5pt Arial, sans-serif; color: #888; vertical-align: bottom; padding-bottom: 3mm; }
-    @bottom-center { content: counter(page); font: bold 9pt Arial, sans-serif; color: var(--gruen); }
+    @top-right { content: "github.com/fbinder14/Notenmeister"; font: 8.5pt Arial, sans-serif; color: #888; vertical-align: bottom; padding-bottom: 3mm; }
+    @bottom-center { content: counter(page); font: bold 9pt Arial, sans-serif; color: var(--akzent); }
   }
   @page titel { @top-left { content: none; } @top-right { content: none; } @bottom-center { content: none; } }
   * { box-sizing: border-box; }
@@ -23,53 +23,65 @@
 
   /* Titelseite */
   .titel { page: titel; height: 255mm; display: flex; flex-direction: column; break-after: page; }
-  .titel img { width: 70mm; align-self: flex-end; }
-  .titel .band { margin-top: 55mm; border-left: 5pt solid var(--gruen); padding-left: 12pt; }
-  .titel .reihe { font-size: 11pt; letter-spacing: 2pt; text-transform: uppercase; color: var(--gruen); font-weight: bold; }
+  .titel .band { margin-top: 55mm; border-left: 5pt solid var(--akzent); padding-left: 12pt; }
+  .titel .reihe { font-size: 11pt; letter-spacing: 2pt; text-transform: uppercase; color: var(--akzent); font-weight: bold; }
   .titel h1 { font-size: 30pt; line-height: 1.1; color: var(--grau); margin: 6pt 0 10pt; }
   .titel .unter { font-size: 14pt; color: var(--grau); }
   .titel .inhalt { margin-top: auto; border-top: 0.6pt solid var(--linie); padding-top: 10pt; font-size: 11pt; }
-  .titel .inhalt h3 { font-size: 10pt; text-transform: uppercase; letter-spacing: 1.5pt; color: var(--gruen); margin: 0 0 5pt; }
+  .titel .inhalt h3 { font-size: 10pt; text-transform: uppercase; letter-spacing: 1.5pt; color: var(--akzent); margin: 0 0 5pt; }
   .toc { list-style: none; padding: 0; margin: 0; columns: 2; column-gap: 12mm; }
   .toc li { margin-bottom: 3pt; }
-  .toc span { display: inline-block; width: 16pt; color: var(--gruen); font-weight: bold; }
+  .toc span { display: inline-block; width: 16pt; color: var(--akzent); font-weight: bold; }
 
   /* Kapitel */
   .kapitel { break-before: page; }
   .kapitel:first-of-type { break-before: auto; }
   .kopf { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12pt; }
-  .kopf .nr { font-size: 10pt; font-weight: bold; letter-spacing: 2pt; text-transform: uppercase; color: var(--gruen); }
+  .kopf .nr { font-size: 10pt; font-weight: bold; letter-spacing: 2pt; text-transform: uppercase; color: var(--akzent); }
   .kopf h2 { font-size: 21pt; line-height: 1.15; color: var(--grau); margin: 2pt 0 0; }
-  .kopf img { width: 34mm; margin-top: 2pt; }
   .kopf + .lead { font-size: 12.5pt; color: var(--grau); border-bottom: 0.6pt solid var(--linie); padding-bottom: 8pt; margin-bottom: 10pt; }
   h3 { font-size: 13pt; color: var(--grau); margin: 12pt 0 4pt; break-after: avoid; }
-  h3 .num { color: var(--gruen); margin-right: 4pt; }
+  h3 .num { color: var(--akzent); margin-right: 4pt; }
 
   /* Prompt-Kästen im Listing-Stil */
   .prompt { break-inside: avoid; margin: 6pt 0 7pt; border: 0.6pt solid var(--linie); border-radius: 3pt; overflow: hidden; }
   .prompt .label { background: var(--grau); color: #fff; font-size: 9pt; font-weight: bold; padding: 3pt 8pt; display: flex; justify-content: space-between; letter-spacing: 0.3pt; }
   .prompt .label .wo { font-weight: normal; opacity: 0.85; }
-  .prompt .text { background: var(--hell); padding: 5pt 9pt; font-family: Menlo, Consolas, monospace; font-size: 9.5pt; line-height: 1.38; white-space: pre-wrap; border-left: 3pt solid var(--gruen); }
+  .prompt .text { background: var(--hell); padding: 5pt 9pt; font-family: Menlo, Consolas, monospace; font-size: 9.5pt; line-height: 1.38; white-space: pre-wrap; border-left: 3pt solid var(--akzent); }
 
   /* Randnotizen */
-  .note { break-inside: avoid; margin: 7pt 0 9pt; padding: 5pt 9pt; border-left: 3pt solid var(--gruen); background: #eef5f1; font-size: 11pt; }
+  .note { break-inside: avoid; margin: 7pt 0 9pt; padding: 5pt 9pt; border-left: 3pt solid var(--akzent); background: #eef2ff; font-size: 11pt; }
   .note.achtung { border-left-color: var(--grau); background: #f0f0f0; }
-  .note .t { display: block; font-size: 9pt; font-weight: bold; letter-spacing: 1.5pt; text-transform: uppercase; color: var(--gruen); margin-bottom: 1pt; }
+  .note .t { display: block; font-size: 9pt; font-weight: bold; letter-spacing: 1.5pt; text-transform: uppercase; color: var(--akzent); margin-bottom: 1pt; }
   .note.achtung .t { color: var(--grau); }
 
   table { border-collapse: collapse; width: 100%; margin: 5pt 0 9pt; font-size: 10.5pt; break-inside: avoid; }
   th { background: var(--grau); color: #fff; text-align: left; padding: 3pt 6pt; font-weight: bold; }
   td { border-bottom: 0.5pt solid var(--linie); padding: 3pt 6pt; vertical-align: top; }
-  tr:nth-child(even) td { background: #fafbfa; }
+  tr:nth-child(even) td { background: #fafafd; }
   .check li { list-style: none; position: relative; }
-  .check li::before { content: "☐"; position: absolute; left: -15pt; color: var(--gruen); }
+  .check li::before { content: "☐"; position: absolute; left: -15pt; color: var(--akzent); }
+  /* Marke: Symbole des Anmeldebildschirms (Buch im Verlaufsquadrat, Schild) */
+  .marke { display: flex; align-items: center; gap: 7pt; flex-shrink: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .marke .zeichen { display: grid; place-items: center; width: 26pt; height: 26pt; border-radius: 7pt; background: linear-gradient(135deg, #6366f1, #7c3aed); color: #fff; }
+  .marke .zeichen svg { width: 14pt; height: 14pt; }
+  .marke .wort { display: flex; flex-direction: column; }
+  .marke .wort b { font-size: 12pt; color: var(--grau); letter-spacing: -0.1pt; }
+  .marke .claim { display: flex; align-items: center; gap: 3pt; font-size: 7.5pt; color: #777; margin-top: 1pt; white-space: nowrap; }
+  .marke .claim svg { width: 8pt; height: 8pt; }
+  .marke.gross { align-self: flex-end; gap: 11pt; }
+  .marke.gross .zeichen { width: 44pt; height: 44pt; border-radius: 12pt; }
+  .marke.gross .zeichen svg { width: 23pt; height: 23pt; }
+  .marke.gross .wort b { font-size: 19pt; }
+  .marke.gross .claim { font-size: 9.5pt; gap: 4pt; margin-top: 2pt; }
+  .marke.gross .claim svg { width: 10pt; height: 10pt; }
 </style>
 </head>
 <body>
 
 <!-- ========================= Titelseite ========================= -->
 <section class="titel">
-  <img src="schullogo.png" alt="Logo der Staatlichen Realschule Bobingen">
+  <div class="marke gross"><span class="zeichen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5v-15Zm0 15A1.5 1.5 0 0 0 6.5 21H19"/></svg></span><span class="wort"><b>Notenmeister</b><span class="claim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6L12 3Zm-3 9 2 2 4-4"/></svg>Lokal und mit AES-256 verschlüsselt</span></span></div>
   <div class="band">
     <div class="reihe">Handbuch für Referendarinnen und Referendare</div>
     <h1>Notenmeister<br>mit KI einrichten und anpassen</h1>
@@ -93,7 +105,7 @@
 <section class="kapitel">
   <div class="kopf">
     <div><div class="nr">Kapitel 1</div><h2>Der Notenmeister im Überblick</h2></div>
-    <img src="schullogo.png" alt="">
+    <div class="marke "><span class="zeichen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5v-15Zm0 15A1.5 1.5 0 0 0 6.5 21H19"/></svg></span><span class="wort"><b>Notenmeister</b></span></div>
   </div>
   <p class="lead">Eine Web-App für Chrome, in der Sie Klassen, Leistungsnachweise und Noten führen – verschlüsselt, ohne Internetverbindung, mit Notenlogik nach RSO (Fassung ab 01.08.2026).</p>
   <ul>
@@ -127,7 +139,7 @@
 <section class="kapitel">
   <div class="kopf">
     <div><div class="nr">Kapitel 3</div><h2>Installation mit KI-Unterstützung</h2></div>
-    <img src="schullogo.png" alt="">
+    <div class="marke "><span class="zeichen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5v-15Zm0 15A1.5 1.5 0 0 0 6.5 21H19"/></svg></span><span class="wort"><b>Notenmeister</b></span></div>
   </div>
   <p class="lead">Einmalig, ca. 15 Minuten. Sie brauchen Chrome, Node.js und Git.</p>
 
@@ -158,7 +170,7 @@ Was bedeutet das, und was genau soll ich als Nächstes tun? Betriebssystem: [Mac
 <section class="kapitel">
   <div class="kopf">
     <div><div class="nr">Kapitel 4</div><h2>Erste Schritte in der App</h2></div>
-    <img src="schullogo.png" alt="">
+    <div class="marke "><span class="zeichen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5v-15Zm0 15A1.5 1.5 0 0 0 6.5 21H19"/></svg></span><span class="wort"><b>Notenmeister</b></span></div>
   </div>
   <p class="lead">Ein Einrichtungsassistent führt durch den Start – danach geht es im Notenbuch weiter.</p>
   <ol>
@@ -186,7 +198,7 @@ Erkläre mir an einem erfundenen Beispiel mit drei Schülern, wie daraus eine Ja
 <section class="kapitel">
   <div class="kopf">
     <div><div class="nr">Kapitel 5</div><h2>Anpassen an das eigene Fach</h2></div>
-    <img src="schullogo.png" alt="">
+    <div class="marke "><span class="zeichen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5v-15Zm0 15A1.5 1.5 0 0 0 6.5 21H19"/></svg></span><span class="wort"><b>Notenmeister</b></span></div>
   </div>
   <p class="lead">Erst prüfen, was schon da ist – dann Einstellungen, dann Code.</p>
 
@@ -219,7 +231,7 @@ Prüfe zuerst, ob das schon über die Einstellungen geht. Wenn nicht: Mach einen
 <section class="kapitel">
   <div class="kopf">
     <div><div class="nr">Kapitel 6</div><h2>Updates einspielen</h2></div>
-    <img src="schullogo.png" alt="">
+    <div class="marke "><span class="zeichen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5v-15Zm0 15A1.5 1.5 0 0 0 6.5 21H19"/></svg></span><span class="wort"><b>Notenmeister</b></span></div>
   </div>
   <p class="lead">Neue Versionen erscheinen als Release auf GitHub. Ihre Daten bleiben dabei in Chrome erhalten.</p>
 
@@ -243,7 +255,7 @@ Prüfe zuerst, ob das schon über die Einstellungen geht. Wenn nicht: Mach einen
 <section class="kapitel">
   <div class="kopf">
     <div><div class="nr">Anhang A</div><h2>Spickzettel: Befehle und Dateien</h2></div>
-    <img src="schullogo.png" alt="">
+    <div class="marke "><span class="zeichen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5v-15Zm0 15A1.5 1.5 0 0 0 6.5 21H19"/></svg></span><span class="wort"><b>Notenmeister</b></span></div>
   </div>
 
   <table>
